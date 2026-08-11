@@ -1,0 +1,40 @@
+name: Build SAMP Dylib
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          xcodebuild -version
+      
+      - name: Compile SAMPManager.dylib
+        run: |
+          clang -arch arm64 -dynamiclib -o SAMPManager.dylib SAMPManager.m \
+            -framework UIKit \
+            -framework Foundation \
+            -framework CoreGraphics \
+            -isysroot $(xcrun --sdk iphoneos --show-sdk-path) \
+            -fobjc-arc \
+            -O2 \
+            -miphoneos-version-min=13.0
+      
+      - name: Check file
+        run: |
+          file SAMPManager.dylib
+          ls -la SAMPManager.dylib
+      
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SAMPManager.dylib
+          path: SAMPManager.dylib
